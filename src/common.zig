@@ -1,4 +1,6 @@
 const std = @import("std");
+const Allocator = std.mem.Allocator;
+
 const DEBUG_OUTPUT = false;
 
 pub fn debug(comptime fmt: []const u8, args: anytype) void {
@@ -7,16 +9,13 @@ pub fn debug(comptime fmt: []const u8, args: anytype) void {
     }
 }
 
-pub fn read_input(filename: []const u8) []u8 {
-    var general_purpose_allocator: std.heap.GeneralPurposeAllocator(.{}) = .init;
-    defer _ = general_purpose_allocator.deinit();
-    const alloc = general_purpose_allocator.allocator();
-
-    return std.fs.cwd().readFileAlloc(
-        alloc,
+pub fn read_input(allocator: Allocator, filename: []const u8) []u8 {
+    const content = std.fs.cwd().readFileAlloc(
+        allocator,
         filename,
         0xFFFFFFFF
     ) catch {
         std.debug.panic("Could not read: {s}\n", .{filename});
     };
+    return content;
 }
