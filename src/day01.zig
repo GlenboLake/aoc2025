@@ -1,39 +1,41 @@
 const std = @import("std");
+const common = @import("common.zig");
 const assert = std.debug.assert;
+
 const sample_input = "L68\nL30\nR48\nL5\nR60\nL55\nL1\nL99\nR14\nL82";
-const DEBUG_OUTPUT = true;
 
-pub fn debug(comptime fmt: []const u8, args: anytype) noreturn {
-    if (DEBUG_OUTPUT) {
-        std.debug.print(fmt, args);
-    }
-}
-
-pub fn part1(input: []const u8) u8 {
+pub fn part1(input: []const u8) u32 {
     var lines = std.mem.splitScalar(u8, input, '\n');
-    var i: u8 = 0;
-    var total: u8 = 0;
+    var i: u16 = 0;
+    var total: u32 = 0;
     var position: i16 = 50;
     while (lines.next()) |line| {
+        if (line.len == 0) { break; }
         i += 1;
         const amount = std.fmt.parseInt(i16, line[1..], 10) catch {
             std.debug.panic("{s} isn't an integer!\n", .{line[1..]});
         };
-        debug("Line {}: {c} by {}\n", .{ i, line[0], amount });
+        common.debug("Line {}: {c} by {}\n", .{ i, line[0], amount });
         if (line[0] == 'R') {
             position += amount;
         } else {
             position -= amount;
         }
         position = @mod(position, 100);
-        debug("Now at {}\n", .{position});
+        common.debug("Now at {}\n", .{position});
         if (position == 0)
             total += 1;
+            common.debug("Up to {d}\n", .{total});
     }
     return total;
 }
 
+test part1 {
+    try std.testing.expect(part1(sample_input) == 3);
+}
+
 pub fn main() !void {
-    const result = part1(sample_input);
-    assert(result == 3);
+    const part1_text = common.read_input("input/day01.txt");
+    const part1_result = part1(part1_text);
+    std.debug.print("Part 1: {d}\n", .{part1_result});
 }
