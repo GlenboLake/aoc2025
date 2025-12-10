@@ -1,5 +1,5 @@
 const std = @import("std");
-const panic = std.debug.panic;
+const PointList = std.ArrayList(Point);
 const Allocator = std.mem.Allocator;
 const common = @import("common.zig");
 
@@ -16,7 +16,7 @@ pub fn parse_input(allocator: Allocator, filename: []const u8) []Point {
     var row: i16 = 0;
     var col: i16 = 0;
     var rolls = allocator.alloc(Point, count) catch {
-        panic("Out of memory!\n", .{});
+        @panic("Out of memory!\n");
     };
     for (text) |ch| {
         if (ch == '\n') {
@@ -145,6 +145,45 @@ test part1 {
     try std.testing.expectEqual(13, part1(test_input));
 }
 
+pub fn get_reachable(allocator: Allocator, rolls: []Point) PointList {
+    var result = PointList.empty;
+    for (rolls) |roll| {
+        if (is_reachable(rolls, roll)) {
+            result.append(allocator, roll) catch {
+                @panic("Out of memory!\n");
+            };
+        }
+    }
+    return result;
+}
+
+pub fn part2(allocator: Allocator, rolls: []Point) usize {
+    var remaining_rolls = PointList.empty;
+    remaining_rolls.appendSlice(allocator, rolls) catch {
+        @panic("Out of memory!\n");
+    };
+    defer remaining_rolls.deinit(allocator);
+    var result: usize = 0;
+    while (true) {
+        var reachable = get_reachable(allocator, remaining_rolls.items);
+        defer reachable.deinit(allocator);
+        if (reachable.items.len == 0) {
+            break;
+        }
+        result += reachable.items.len;
+        for (reachable.items) |roll_a| {
+            // std.mem.indexOf doesn't work for structs, so search manually
+            for (remaining_rolls.items, 0..) |roll_b, i| {
+                if (std.meta.eql(roll_a, roll_b)) {
+                    _ = remaining_rolls.orderedRemove(i);
+                    break;
+                }
+            }
+        }
+    }
+    return result;
+}
+
 pub fn main() !void {
     var gpa: std.heap.GeneralPurposeAllocator(.{}) = .init;
     defer _ = gpa.deinit();
@@ -152,4 +191,5 @@ pub fn main() !void {
     const input = parse_input(alloc, "input/day04.txt");
     defer alloc.free(input);
     std.debug.print("Part 1: {d}\n", .{part1(input)});
+    std.debug.print("Part 2: {d}\n", .{part2(alloc, input)});
 }
