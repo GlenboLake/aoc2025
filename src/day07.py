@@ -1,14 +1,7 @@
-import os.path
 from collections import defaultdict
 from collections.abc import Collection
-from pathlib import Path
-from pprint import pprint
-from typing import NamedTuple
 
-input_dir = Path(os.path.normpath(os.path.join(
-    __file__,
-    '../../input/'
-)))
+from common import input_dir
 
 
 def parse_input(filename):

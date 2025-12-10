@@ -2,10 +2,8 @@ import operator
 import sys
 from functools import reduce
 from itertools import pairwise
-from pathlib import Path
-from pprint import pprint
 
-input_dir = Path(__file__).parent.parent / 'input'
+from common import input_dir
 
 
 def parse_input(filename) -> list[str]:

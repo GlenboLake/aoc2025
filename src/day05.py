@@ -1,8 +1,6 @@
-from collections.abc import Iterable
-from pathlib import Path
 from typing import NamedTuple
 
-input_dir = Path(__file__).parent.parent / 'input'
+from common import input_dir
 
 
 class Range(NamedTuple):
